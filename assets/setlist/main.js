@@ -57,6 +57,7 @@ async function start() {
         ?? await Promise.race([fresh, new Promise((r) => setTimeout(r, FIRST_EDITS_WAIT_MS))])
         ?? EMPTY;
     status.hidden = true;
+    limitVersions(data.remixes);
     initPage(applyEdits(baseSongs, edits), data.baseUrl || '', band);
     showLastUpdated();
     const latest = await fresh;
@@ -354,6 +355,16 @@ function bindToolbar(player) {
     byId('play-all').addEventListener('click', () => player.playAll());
     byId('repeat-btn').addEventListener('click', () => player.cycleRepeat());
     byId('version-select').addEventListener('change', (e) => player.setVersion(e.target.value));
+}
+
+/** A setlist JSON may list the remixes it has (`"remixes": ["bassboost"]`);
+ *  the version picker then offers only those besides the original.
+ *  Without the field every remix is offered. */
+function limitVersions(remixes) {
+    if (!Array.isArray(remixes)) return;
+    for (const option of [...byId('version-select').options]) {
+        if (option.value !== 'original' && !remixes.includes(option.value)) option.remove();
+    }
 }
 
 /* ---------- download ----------

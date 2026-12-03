@@ -1,0 +1,30 @@
+{
+  "baseUrl": "https://maoryaron-webpage-storage.s3.eu-north-1.amazonaws.com/choogzi_setlist/taarucha/",
+  "remixes": ["bassboost"],
+  "songs": [
+    {
+      "id": "harei-at",
+      "title": "הרי את",
+      "audio": "harei_at.mp3",
+      "chart": "charts/harei-at.png",
+      "lyrics": null,
+      "bpm": 77
+    },
+    {
+      "id": "kshe-ima-omeret-ulay",
+      "title": "כשאמא אומרת אולי",
+      "audio": "kshe_ima_omeret_ulay.mp3",
+      "chart": "charts/kshe-ima-omeret-ulay.png",
+      "lyrics": null,
+      "bpm": 106
+    },
+    {
+      "id": "lo-yodea",
+      "title": "לא יודע",
+      "audio": "lo_yodea.mp3",
+      "chart": "charts/lo-yodea.png",
+      "lyrics": null,
+      "bpm": 110
+    }
+  ]
+}

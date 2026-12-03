@@ -18,6 +18,7 @@ hugzi/index.html              Choogzi band page: photo gallery, videos, contact
 hugzi/setlist.html            Choogzi setlist          -> data/setlist.json
 mishmeret/setlist.html        Mishmeret Layla setlist  -> data/mishmeret_setlist.json
 hugzi-old/setlist.html        archived Choogzi setlist -> data/hugzi_old_setlist.json
+taarucha/setlist.html         parents' showcase setlist -> data/taarucha_setlist.json
 data/                         setlist JSON files
 archive/                      backups, not served by any page
 assets/
@@ -102,6 +103,9 @@ site's data gives the browser a new id.
 - `audio`, `chart`, `lyrics`: paths under the JSON's `baseUrl`. Use `null` for a
   missing one; its button shows disabled.
 - `bpm`: the default tempo (the manager can override it on the page).
+- `remixes` (top level of the JSON, next to `baseUrl`): optional list of the remix
+  versions this setlist has, e.g. `["bassboost"]`. The version picker then offers
+  only the original and those. Without it, all five are offered.
 - `chartRev`: optional. Chart marks are stored per chart path; when a chart image is
   replaced **under the same name**, raise `chartRev` so its marks start clean. Leave
   it alone for a small correction that the existing marks still fit.
@@ -109,7 +113,8 @@ site's data gives the browser a new id.
 ### Files in S3
 
 The JSON's `baseUrl` decides the folder: Choogzi (both pages) uses
-`choogzi_setlist/`, Mishmeret Layla `choogzi_setlist/mishmeret/`.
+`choogzi_setlist/`, Mishmeret Layla `choogzi_setlist/mishmeret/`, the parents'
+showcase `choogzi_setlist/taarucha/`.
 
 | File | Key under the folder | Content-Type |
 |---|---|---|
