@@ -32,6 +32,14 @@
       "chart": "charts/masa-umatan.png",
       "lyrics": "lyrics/masa-umatan.txt",
       "bpm": 88
+    },
+    {
+      "id": "ran",
+      "title": "ראן",
+      "audio": "ran.mp3",
+      "chart": null,
+      "lyrics": null,
+      "bpm": null
     }
   ]
 }
