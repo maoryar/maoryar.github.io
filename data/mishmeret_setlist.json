@@ -7,7 +7,7 @@
       "audio": "chatul_mifletzet.mp3",
       "chart": "charts/chatul-mifletzet.png",
       "lyrics": "lyrics/chatul-mifletzet.txt",
-      "bpm": 120
+      "bpm": 140
     },
     {
       "id": "bye-bye-bye",
@@ -15,7 +15,7 @@
       "audio": "bye_bye_bye.mp3",
       "chart": "charts/bye-bye-bye.png",
       "lyrics": "lyrics/bye-bye-bye.txt",
-      "bpm": 172
+      "bpm": 90
     },
     {
       "id": "shir-shel-yom-chulin",
@@ -23,7 +23,7 @@
       "audio": "shir_shel_yom_chulin.mp3",
       "chart": "charts/shir-shel-yom-chulin.png",
       "lyrics": "lyrics/shir-shel-yom-chulin.txt",
-      "bpm": 92
+      "bpm": 72
     },
     {
       "id": "masa-umatan",
@@ -31,7 +31,7 @@
       "audio": "masa_umatan.mp3",
       "chart": "charts/masa-umatan.png",
       "lyrics": "lyrics/masa-umatan.txt",
-      "bpm": 88
+      "bpm": 64
     },
     {
       "id": "ran",
