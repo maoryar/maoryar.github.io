@@ -40,6 +40,14 @@
       "chart": null,
       "lyrics": null,
       "bpm": null
+    },
+    {
+      "id": "ein-makom-acher",
+      "title": "אין מקום אחר",
+      "audio": null,
+      "chart": "charts/ein-makom-acher.png",
+      "lyrics": null,
+      "bpm": null
     }
   ]
 }
