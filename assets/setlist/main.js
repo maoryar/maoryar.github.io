@@ -57,8 +57,8 @@ async function start() {
         ?? await Promise.race([fresh, new Promise((r) => setTimeout(r, FIRST_EDITS_WAIT_MS))])
         ?? EMPTY;
     status.hidden = true;
-    limitVersions(data.remixes);
-    initPage(applyEdits(baseSongs, edits), data.baseUrl || '', band);
+    limitVersions(data.remixes, baseSongs);
+    initPage(applyEdits(baseSongs, edits), data.baseUrl || '', band, data.remixes);
     showLastUpdated();
     const latest = await fresh;
     if (latest) setEdits(latest);
@@ -96,8 +96,8 @@ function relayout(next) {
     player.dispatchEvent(new Event('change'));
 }
 
-function initPage(songs, baseUrl, bandId) {
-    const player = new Player(byId('audio'), { songs, baseUrl });
+function initPage(songs, baseUrl, bandId, remixes) {
+    const player = new Player(byId('audio'), { songs, baseUrl, remixes });
     const viewer = new Viewer(byId('viewer'), songs, {
         bpm: bpmPanel(),
         chart: counted(chartPanel(baseUrl, bandId), 'chart_open', bandId),
@@ -178,11 +178,12 @@ function countPlays(player, band) {
     player.audio.addEventListener('play', () => {
         const song = player.song;
         if (!song) return;
-        const now = `${song.id}|${player.version}|${player.audio.src}`;
+        const version = player.versionFor(song);
+        const now = `${song.id}|${version}|${player.audio.src}`;
         if (now === last) return;
         last = now;
-        if (player.version === 'original') track('audio_play', { band, song: song.id });
-        else track('remix_play', { band, song: song.id, version: player.version });
+        if (version === 'original') track('audio_play', { band, song: song.id });
+        else track('remix_play', { band, song: song.id, version });
     });
 }
 
@@ -357,13 +358,16 @@ function bindToolbar(player) {
     byId('version-select').addEventListener('change', (e) => player.setVersion(e.target.value));
 }
 
-/** A setlist JSON may list the remixes it has (`"remixes": ["bassboost"]`);
+/** A setlist JSON may list the remixes it has (`"remixes": ["bassboost"]`),
+ *  and a song may add its own (`"remixes": ["novocals"]` on the song);
  *  the version picker then offers only those besides the original.
- *  Without the field every remix is offered. */
-function limitVersions(remixes) {
+ *  Without the top-level field every remix is offered. */
+function limitVersions(remixes, songs) {
     if (!Array.isArray(remixes)) return;
+    const offered = new Set(remixes);
+    for (const song of songs) for (const v of song.remixes ?? []) offered.add(v);
     for (const option of [...byId('version-select').options]) {
-        if (option.value !== 'original' && !remixes.includes(option.value)) option.remove();
+        if (option.value !== 'original' && !offered.has(option.value)) option.remove();
     }
 }
 
@@ -374,7 +378,8 @@ function limitVersions(remixes) {
 
 async function download(player, song, btn) {
     const url = player.audioUrl(song);
-    const filename = player.version === 'original' ? song.audio : `${song.id}_${player.version}.mp3`;
+    const version = player.versionFor(song);
+    const filename = version === 'original' ? song.audio : `${song.id}_${version}.mp3`;
     btn.setAttribute('aria-busy', 'true');
     try {
         const blob = await (await fetchOk(url)).blob();

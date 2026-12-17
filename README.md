@@ -106,6 +106,9 @@ site's data gives the browser a new id.
 - `remixes` (top level of the JSON, next to `baseUrl`): optional list of the remix
   versions this setlist has, e.g. `["bassboost"]`. The version picker then offers
   only the original and those. Without it, all five are offered.
+- `remixes` on a song (only with the top-level list): extra versions that song has,
+  e.g. `["novocals"]`. The picker offers them too; a song without the picked version
+  plays its original.
 - `chartRev`: optional. Chart marks are stored per chart path; when a chart image is
   replaced **under the same name**, raise `chartRev` so its marks start clean. Leave
   it alone for a small correction that the existing marks still fit.

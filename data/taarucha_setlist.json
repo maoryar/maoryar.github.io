@@ -8,7 +8,8 @@
       "audio": "harei_at.mp3",
       "chart": "charts/harei-at.png",
       "lyrics": null,
-      "bpm": 77
+      "bpm": 77,
+      "remixes": ["novocals"]
     },
     {
       "id": "kshe-ima-omeret-ulay",

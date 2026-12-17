@@ -16,11 +16,12 @@ export const REPEAT_MODES = [
 const LOOP_MIN_S = 1;           // the shortest loop
 
 export class Player extends EventTarget {
-    constructor(audio, { songs, baseUrl }) {
+    constructor(audio, { songs, baseUrl, remixes }) {
         super();
         this.audio = audio;
         this.songs = songs;
         this.baseUrl = baseUrl;
+        this.remixes = Array.isArray(remixes) ? remixes : null;  // null = every remix
         this.index = -1;              // loaded song, -1 = none
         this.version = 'original';
         this.repeatIdx = 0;
@@ -78,9 +79,17 @@ export class Player extends EventTarget {
         return { currentTime, duration, fraction };
     }
 
+    /** The version a song actually plays: the picked one if the song has it
+     *  (the setlist's remixes plus the song's own), else its original. */
+    versionFor(song, version = this.version) {
+        if (version === 'original' || !this.remixes) return version;
+        return this.remixes.includes(version) || song.remixes?.includes(version) ? version : 'original';
+    }
+
     /** URL of a song's recording in the given version. Remixes live under
      *  remixes/<id>_<version>.mp3 in the bucket. */
     audioUrl(song, version = this.version) {
+        version = this.versionFor(song, version);
         if (version === 'original') return assetUrl(this.baseUrl, song.audio);
         return assetUrl(this.baseUrl, `remixes/${song.id}_${version}.mp3`);
     }
@@ -148,8 +157,9 @@ export class Player extends EventTarget {
 
     /** Switch recording version, keeping position and play state. */
     setVersion(version) {
+        const before = this.song && this.audioUrl(this.song);
         this.version = version;
-        if (this.index < 0) return;
+        if (this.index < 0 || this.audioUrl(this.song) === before) return;  // song lacks it: keep playing
         const wasPlaying = this.playing;
         const { fraction } = this.progress;
         this.audio.src = this.audioUrl(this.song);
