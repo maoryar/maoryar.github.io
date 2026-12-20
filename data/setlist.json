@@ -24,6 +24,14 @@
       "chart": "charts/baa-meahava.png",
       "lyrics": "lyrics/baa-meahava.txt",
       "bpm": null
+    },
+    {
+      "id": "roar",
+      "title": "Roar",
+      "audio": null,
+      "chart": "charts/roar.png",
+      "lyrics": null,
+      "bpm": null
     }
   ]
 }
