@@ -30,7 +30,7 @@
       "title": "Roar",
       "audio": null,
       "chart": "charts/roar.png",
-      "lyrics": null,
+      "lyrics": "lyrics/roar.txt",
       "bpm": null
     }
   ]
