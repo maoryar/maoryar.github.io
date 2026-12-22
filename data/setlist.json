@@ -28,7 +28,7 @@
     {
       "id": "roar",
       "title": "Roar",
-      "audio": null,
+      "audio": "Roar.mp3",
       "chart": "charts/roar.png",
       "lyrics": "lyrics/roar.txt",
       "bpm": null
