@@ -7,6 +7,7 @@
       "title": "הרי את",
       "audio": "harei_at.mp3",
       "chart": "charts/harei-at.png",
+      "chartRev": "2",
       "lyrics": null,
       "bpm": 77,
       "remixes": ["novocals"]
@@ -16,6 +17,7 @@
       "title": "כשאמא אומרת אולי",
       "audio": "kshe_ima_omeret_ulay.mp3",
       "chart": "charts/kshe-ima-omeret-ulay.png",
+      "chartRev": "2",
       "lyrics": null,
       "bpm": 106
     },
@@ -24,6 +26,7 @@
       "title": "לא יודע",
       "audio": "lo_yodea.mp3",
       "chart": "charts/lo-yodea.png",
+      "chartRev": "2",
       "lyrics": null,
       "bpm": 110
     }
