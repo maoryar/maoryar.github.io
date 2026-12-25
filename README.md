@@ -101,7 +101,8 @@ site's data gives the browser a new id.
   manager's order and BPMs, disabled songs, chart marks and `#song-<id>` links
   all hang on it. It also names the remixes.
 - `audio`, `chart`, `lyrics`: paths under the JSON's `baseUrl`. Use `null` for a
-  missing one; its button shows disabled.
+  missing one; its button shows disabled. Without `audio` the song can't be
+  played, and play all / next / previous skip it.
 - `bpm`: the default tempo (the manager can override it on the page).
 - `remixes` (top level of the JSON, next to `baseUrl`): optional list of the remix
   versions this setlist has, e.g. `["bassboost"]`. The version picker then offers

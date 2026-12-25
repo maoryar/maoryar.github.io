@@ -192,7 +192,11 @@ function countPlays(player, band) {
 function renderRow(song, i, { player, viewer }) {
     const playBtn = el('button', {
         class: 'play-btn',
-        attrs: { type: 'button', 'aria-label': `נגן את ${song.title}` },
+        attrs: {
+            type: 'button', disabled: !song.audio,
+            title: song.audio ? null : 'אין הקלטה לשיר זה',
+            'aria-label': song.audio ? `נגן את ${song.title}` : `אין הקלטה לשיר ${song.title}`,
+        },
         on: { click: () => player.toggleSong(i) },
     });
     playBtn.innerHTML = ICONS.play;
@@ -200,7 +204,7 @@ function renderRow(song, i, { player, viewer }) {
     const seek = el('input', {
         class: 'seek',
         attrs: {
-            type: 'range', min: 0, max: 100, step: 0.1, value: 0,
+            type: 'range', min: 0, max: 100, step: 0.1, value: 0, disabled: !song.audio,
             'aria-label': `התקדמות בשיר ${song.title}`,
         },
         on: {
@@ -283,11 +287,12 @@ function setSeek(input, pct) {
 /* ---------- player UI ---------- */
 
 /** Where the idle player starts the set: the song open in the viewer (even a
- *  disabled one: it was opened on purpose), else the first enabled song. Then
- *  the set goes on with the main screen's repeat mode and version. */
+ *  disabled one: it was opened on purpose; without a recording, the next one
+ *  that has it), else the first song to play. Then the set goes on with the
+ *  main screen's repeat mode and version. */
 function startIndex(player, viewer) {
-    if (viewer.isOpen && player.songs[viewer.index]) return viewer.index;
-    return player.nextIndex(-1, 1);
+    if (!viewer.isOpen) return player.nextIndex(-1, 1);
+    return player.songs[viewer.index]?.audio ? viewer.index : player.nextIndex(viewer.index, 1);
 }
 
 function bindPlayerUi(player, rows, viewer) {
@@ -311,9 +316,13 @@ function bindPlayerUi(player, rows, viewer) {
         // Always shown. Idle (nothing loaded yet): play starts the set from
         // the song it names; no line under the title.
         const idle = index < 0;
+        const start = idle ? player.songs[startIndex(player, viewer)] : null;
         bar.classList.toggle('idle', idle);
+        toggle.disabled = idle && !start;
+        // No song to play in the whole set.
+        const none = player.nextIndex(-1, 1) < 0;
+        for (const id of ['play-all', 'player-prev', 'player-next']) byId(id).disabled = none;
         if (idle) {
-            const start = player.songs[startIndex(player, viewer)];
             title.textContent = start ? start.title : '—';
             time.textContent = '';
         } else if (index !== failedIndex) {

@@ -231,6 +231,12 @@ main {
 
 .play-btn svg { width: 15px; height: 15px; fill: currentColor; }
 
+/* No recording: nothing to play or seek. */
+.play-btn:disabled,
+.play-all-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.play-btn:disabled:hover { background: rgba(255, 255, 255, 0.07); border-color: var(--border); }
+.seek:disabled { opacity: 0.4; cursor: default; }
+
 .song-title {
     unicode-bidi: plaintext;
     text-align: left;
@@ -365,10 +371,10 @@ main {
 
 /* Vendor pseudo-elements must stay in separate rules: one unknown selector
    in a list invalidates the whole rule. */
-.song:hover .seek::-webkit-slider-thumb,
+.song:hover .seek:enabled::-webkit-slider-thumb,
 .song.active .seek::-webkit-slider-thumb { opacity: 1; }
 
-.song:hover .seek::-moz-range-thumb,
+.song:hover .seek:enabled::-moz-range-thumb,
 .song.active .seek::-moz-range-thumb { opacity: 1; }
 
 /* ---------- Status / footer ---------- */

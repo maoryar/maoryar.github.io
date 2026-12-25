@@ -13,6 +13,9 @@ export const REPEAT_MODES = [
     { id: 'all', label: 'חזרה על הסט', badge: '∞' },
 ];
 
+/** Play all and next/previous pass over this song. */
+const skipped = (song) => song.disabled || !song.audio;
+
 const LOOP_MIN_S = 1;           // the shortest loop
 
 export class Player extends EventTarget {
@@ -56,19 +59,19 @@ export class Player extends EventTarget {
     get song() { return this.songs[this.index] ?? null; }
 
     /** The next song from `from` in direction `delta` (wrapping around) that
-     *  isn't disabled, or -1 if there is none. from = -1 means "before the first". */
+     *  isn't disabled and has a recording, or -1 if there is none. from = -1 means "before the first". */
     nextIndex(from, delta) {
         const n = this.songs.length;
         for (let k = 1; k <= n; k++) {
             const i = (((from + delta * k) % n) + n) % n;
-            if (!this.songs[i].disabled) return i;
+            if (!skipped(this.songs[i])) return i;
         }
         return -1;
     }
 
-    /** True if no enabled song comes after song i (the end of the set). */
+    /** True if no song to play comes after song i (the end of the set). */
     isLastEnabled(i) {
-        return !this.songs.slice(i + 1).some((s) => !s.disabled);
+        return this.songs.slice(i + 1).every(skipped);
     }
     get playing() { return this.index >= 0 && !this.audio.paused && !this.audio.ended; }
     get repeat() { return REPEAT_MODES[this.repeatIdx]; }
@@ -98,7 +101,7 @@ export class Player extends EventTarget {
 
     load(i, { autoplay = false } = {}) {
         const song = this.songs[i];
-        if (!song) return;
+        if (!song?.audio) return;
         if (i !== this.index) {
             this.loop = null;          // a loop belongs to its song
             this.knownDuration = 0;
@@ -117,7 +120,7 @@ export class Player extends EventTarget {
         this.audio.play()?.catch(() => {});
     }
 
-    /** Play the set from its first enabled song. */
+    /** Play the set from its first enabled song with a recording. */
     playAll() {
         const first = this.nextIndex(-1, 1);
         if (first >= 0) this.load(first, { autoplay: true });
@@ -134,7 +137,7 @@ export class Player extends EventTarget {
         else this.load(i, { autoplay: true });
     }
 
-    /** Next / previous, skipping disabled songs. A disabled song can still be
+    /** Next / previous, skipping disabled songs and those without a recording. A disabled song can still be
      *  played on purpose (its own play button); stepping leaves it. */
     step(delta) {
         if (!this.songs.length) return;
