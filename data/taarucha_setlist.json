@@ -13,7 +13,7 @@
       ],
       "chart": "charts/harei-at.png",
       "chartRev": "2",
-      "lyrics": null,
+      "lyrics": "lyrics/harei-at.txt",
       "bpm": 77,
       "remixes": ["novocals"]
     },
@@ -28,7 +28,7 @@
       ],
       "chart": "charts/kshe-ima-omeret-ulay.png",
       "chartRev": "2",
-      "lyrics": null,
+      "lyrics": "lyrics/kshe-ima-omeret-ulay.txt",
       "bpm": 106
     },
     {
@@ -42,7 +42,7 @@
       ],
       "chart": "charts/lo-yodea.png",
       "chartRev": "3",
-      "lyrics": null,
+      "lyrics": "lyrics/lo-yodea.txt",
       "bpm": 110
     }
   ]
