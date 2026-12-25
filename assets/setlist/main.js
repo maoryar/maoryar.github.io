@@ -9,6 +9,7 @@ import { readConfig, renderShell } from './shell.js';
 import { keepScreenOn } from './wakelock.js';
 import { EMPTY, applyEdits, cachedEdits, fetchEdits } from './order.js';
 import { track } from './usage.js';
+import { openTakeList, takeChip, takeListOpen } from './takes.js';
 
 // Without a cached copy, wait this long for the manager's edits before
 // showing the JSON order (the API can be slow to wake up).
@@ -73,7 +74,12 @@ let page = null;          // { songs, rows, player, viewer, editor }
 let pendingEdits = null;  // newer edits waiting for the viewer or editor to close
 
 function setEdits(next) {
-    if (!page || next.version === edits.version) return;
+    if (!page) return;
+    if (next.version === edits.version) {
+        // Same edits, but the device's copy may be from before `takes` existed.
+        if (!edits.takes && next.takes) edits = next;
+        return;
+    }
     if (page.viewer.isOpen || page.editor?.isOpen) {
         pendingEdits = next;
         return;
@@ -150,7 +156,7 @@ function initPage(songs, baseUrl, bandId, remixes) {
     });
 
     document.addEventListener('keydown', (e) => {
-        if (viewer.isOpen) return;   // Space must not reach the player behind the viewer
+        if (viewer.isOpen || takeListOpen()) return;   // Space must not reach the player behind the viewer
         // Space is play/pause everywhere except form fields (it also stops a
         // focused button from re-triggering itself).
         const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName);
@@ -254,6 +260,18 @@ function renderRow(song, i, { player, viewer }) {
         }),
     ]);
 
+    // The recording's date (takes.js): redrawn when this player picks another.
+    const take = { chip: null, id: undefined };
+    const paintTake = () => {
+        const now = song.audio ? player.takeFor(song) : null;
+        if (now?.id === take.id) return;
+        take.id = now?.id;
+        const next = takeChip(song, now, () => openTakeList(player, player.songs.indexOf(song)));
+        if (take.chip && next) take.chip.replaceWith(next);
+        take.chip = next;
+    };
+    paintTake();
+
     const li = el('li', {
         class: song.disabled ? 'song disabled' : 'song',
         attrs: { id: `song-${song.id}`, title: song.disabled ? 'השיר מושבת: מדלגים עליו בניגון ובמעבר בין שירים' : null },
@@ -261,12 +279,14 @@ function renderRow(song, i, { player, viewer }) {
         el('div', { class: 'song-row' }, [
             playBtn,
             el('span', { class: 'song-title' }, song.title),
+            take.chip,
             actions,
         ]),
         seek,
     ]);
+    li.classList.toggle('has-take', !!take.chip);
 
-    return { li, playBtn, seek };
+    return { li, playBtn, seek, paintTake };
 }
 
 function chip({ className = '', icon, content, available, title, unavailableTitle, onClick }) {
@@ -301,6 +321,7 @@ function bindPlayerUi(player, rows, viewer) {
     const time = byId('player-time');
     const toggle = byId('player-toggle');
     const repeatBtn = byId('repeat-btn');
+    const takeSlot = byId('player-take');
     let failedIndex = -1;   // its title shows a load error until it loads or the song changes
 
     const paint = () => {
@@ -311,6 +332,7 @@ function bindPlayerUi(player, rows, viewer) {
             row.li.classList.toggle('active', isCurrent);
             row.playBtn.innerHTML = isCurrent && playing ? ICONS.pause : ICONS.play;
             if (!isCurrent) setSeek(row.seek, 0);
+            row.paintTake();
         });
 
         // Always shown. Idle (nothing loaded yet): play starts the set from
@@ -328,6 +350,16 @@ function bindPlayerUi(player, rows, viewer) {
         } else if (index !== failedIndex) {
             title.textContent = player.song.title;   // the times are on the timeline
         }
+        // The recording of the song it names; also with a chart or lyrics open.
+        const named = idle ? start : player.song;
+        const take = named?.audio ? player.takeFor(named) : null;
+        const shown = take ? `${named.id}|${take.id}` : '';
+        if (takeSlot.dataset.shown !== shown) {
+            takeSlot.dataset.shown = shown;
+            const chip = take && takeChip(named, take, () => openTakeList(player, player.songs.findIndex((s) => s.id === named.id)));
+            takeSlot.replaceChildren(...(chip ? [chip] : []));
+        }
+
         toggle.innerHTML = playing ? ICONS.pause : ICONS.play;
         toggle.setAttribute('aria-label', playing ? 'השהה' : 'נגן');
 
@@ -388,7 +420,8 @@ function limitVersions(remixes, songs) {
 async function download(player, song, btn) {
     const url = player.audioUrl(song);
     const version = player.versionFor(song);
-    const filename = version === 'original' ? song.audio : `${song.id}_${version}.mp3`;
+    const take = player.takeFor(song);
+    const filename = version === 'original' && take.main ? song.audio : player.audioPath(song).split('/').at(-1);
     btn.setAttribute('aria-busy', 'true');
     try {
         const blob = await (await fetchOk(url)).blob();

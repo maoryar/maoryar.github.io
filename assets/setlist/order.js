@@ -2,7 +2,12 @@
  * on top of the setlist JSON. The JSON stays the list of songs; a song added
  * to it shows up at the end, a removed one simply drops out.
  *
- *   { version, order: [song id, ...], bpm: { song id: number }, disabled: [song id, ...], updated }
+ *   { version, order: [song id, ...], bpm: { song id: number }, disabled: [song id, ...],
+ *     takes: { song id: recording id }, updated }
+ *
+ * `takes` holds the default recordings the manager picked (takes.js); a song
+ * without one plays its newest. A backend from before it has no `takes`, and
+ * then the editor doesn't offer the choice.
  *
  * A disabled song stays in the list, greyed out, and every sequence (play all,
  * next/previous, swiping through BPM, lyrics and charts) skips it.
@@ -58,18 +63,19 @@ export function applyEdits(base, edits) {
     const disabled = new Set(edits.disabled ?? []);
     return out.map((s) => {
         const bpm = edits.bpm?.[s.id];
-        if (!bpm && !disabled.has(s.id)) return s;
-        return { ...s, ...(bpm && { bpm }), ...(disabled.has(s.id) && { disabled: true }) };
+        const pin = edits.takes?.[s.id];
+        if (!bpm && !pin && !disabled.has(s.id)) return s;
+        return { ...s, ...(bpm && { bpm }), ...(pin && { pin }), ...(disabled.has(s.id) && { disabled: true }) };
     });
 }
 
 /** Save. Returns { status: 'ok' | 'conflict' | 'auth', edits }; throws offline.
  *  On a conflict, `edits` is what the other manager saved. */
-export async function saveEdits(band, { version, order, bpm, disabled }) {
+export async function saveEdits(band, { version, order, bpm, disabled, takes }) {
     const res = await fetch(`${API}/setlist`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Band-Key': managerPassword() || '' },
-        body: JSON.stringify({ band, version, order, bpm, disabled }),
+        body: JSON.stringify({ band, version, order, bpm, disabled, takes }),
     });
     if (res.status === 401) {
         forgetManagerPassword();

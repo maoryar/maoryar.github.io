@@ -5,6 +5,12 @@
       "id": "ad-hakatze",
       "title": "עד הקצה",
       "audio": "עד הקצה.mp3",
+      "audioDate": "2026-12-13",
+      "audioLabel": "חזרה",
+      "takes": [
+        { "id": "2026-12-06", "date": "2026-12-06", "label": "חזרה", "audio": "takes/ad-hakatze_2026-12-06.mp3", "remixes": ["novocals", "bassboost", "keysboost", "guitarboost", "drumsboost"] },
+        { "id": "2026-11-08", "date": "2026-11-08", "label": "חזרה", "audio": "takes/ad-hakatze_2026-11-08.mp3", "remixes": ["novocals", "bassboost", "keysboost", "guitarboost", "drumsboost"] }
+      ],
       "chart": "charts/ad-hakatze.png",
       "lyrics": "lyrics/ad-hakatze.txt",
       "bpm": 130
@@ -13,6 +19,12 @@
       "id": "ani-shata",
       "title": "אני שטה",
       "audio": "אני שטה.mp3",
+      "audioDate": "2026-12-13",
+      "audioLabel": "חזרה",
+      "takes": [
+        { "id": "2026-12-06", "date": "2026-12-06", "label": "חזרה", "audio": "takes/ani-shata_2026-12-06.mp3", "remixes": ["novocals", "bassboost", "keysboost", "guitarboost", "drumsboost"] },
+        { "id": "2026-11-22", "date": "2026-11-22", "label": "חזרה", "audio": "takes/ani-shata_2026-11-22.mp3", "remixes": ["novocals", "bassboost", "keysboost", "guitarboost", "drumsboost"] }
+      ],
       "chart": "charts/ani-shata.png",
       "lyrics": "lyrics/ani-shata.txt",
       "bpm": 122
@@ -21,6 +33,12 @@
       "id": "baa-meahava",
       "title": "באה מאהבה",
       "audio": "באה מאהבה.mp3",
+      "audioDate": "2026-12-13",
+      "audioLabel": "חזרה",
+      "takes": [
+        { "id": "2026-12-06", "date": "2026-12-06", "label": "חזרה", "audio": "takes/baa-meahava_2026-12-06.mp3", "remixes": ["novocals", "bassboost", "keysboost", "guitarboost", "drumsboost"] },
+        { "id": "2026-11-22", "date": "2026-11-22", "label": "חזרה", "audio": "takes/baa-meahava_2026-11-22.mp3", "remixes": ["novocals", "bassboost", "keysboost", "guitarboost", "drumsboost"] }
+      ],
       "chart": "charts/baa-meahava.png",
       "lyrics": "lyrics/baa-meahava.txt",
       "bpm": null
@@ -29,6 +47,8 @@
       "id": "roar",
       "title": "Roar",
       "audio": "Roar.mp3",
+      "audioDate": "2026-12-20",
+      "audioLabel": "חזרה",
       "chart": "charts/roar.png",
       "lyrics": "lyrics/roar.txt",
       "bpm": null

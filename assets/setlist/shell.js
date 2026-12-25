@@ -95,6 +95,7 @@ const TEMPLATE = `
         <button type="button" class="loop-clear" id="loop-clear" title="בטל לולאה" aria-label="בטל לולאה">&times;</button>
     </div>
     <div class="player-end">
+        <span class="player-take" id="player-take"></span>
         <button type="button" class="player-btn loop-btn" id="loop-btn" aria-pressed="false" disabled title="לולאה על קטע" aria-label="לולאה על קטע">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
         </button>

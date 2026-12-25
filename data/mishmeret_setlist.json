@@ -5,6 +5,11 @@
       "id": "chatul-mifletzet",
       "title": "חתול מפלצת",
       "audio": "chatul_mifletzet.mp3",
+      "audioDate": "2026-11-24",
+      "audioLabel": "חזרה 7",
+      "takes": [
+        { "id": "2026-11-10", "date": "2026-11-10", "label": "חזרה 5", "audio": "takes/chatul-mifletzet_2026-11-10.mp3", "remixes": ["novocals", "bassboost", "keysboost", "guitarboost", "drumsboost"] }
+      ],
       "chart": "charts/chatul-mifletzet.png",
       "lyrics": "lyrics/chatul-mifletzet.txt",
       "bpm": 140
@@ -13,6 +18,12 @@
       "id": "bye-bye-bye",
       "title": "Bye Bye Bye",
       "audio": "bye_bye_bye.mp3",
+      "audioDate": "2026-11-24",
+      "audioLabel": "חזרה 7",
+      "takes": [
+        { "id": "2026-11-17", "date": "2026-11-17", "label": "חזרה 6", "audio": "takes/bye-bye-bye_2026-11-17.mp3", "remixes": ["novocals", "bassboost", "keysboost", "guitarboost", "drumsboost"] },
+        { "id": "2026-11-10", "date": "2026-11-10", "label": "חזרה 5", "audio": "takes/bye-bye-bye_2026-11-10.mp3", "remixes": [] }
+      ],
       "chart": "charts/bye-bye-bye.png",
       "lyrics": "lyrics/bye-bye-bye.txt",
       "bpm": 90
@@ -21,6 +32,12 @@
       "id": "shir-shel-yom-chulin",
       "title": "שיר של יום חולין",
       "audio": "shir_shel_yom_chulin.mp3",
+      "audioDate": "2026-12-01",
+      "audioLabel": "חזרה 8",
+      "takes": [
+        { "id": "2026-11-24", "date": "2026-11-24", "label": "חזרה 7", "audio": "takes/shir-shel-yom-chulin_2026-11-24.mp3", "remixes": ["novocals", "bassboost", "keysboost", "guitarboost", "drumsboost"] },
+        { "id": "2026-11-17", "date": "2026-11-17", "label": "חזרה 6", "audio": "takes/shir-shel-yom-chulin_2026-11-17.mp3", "remixes": ["novocals", "bassboost", "keysboost", "guitarboost", "drumsboost"] }
+      ],
       "chart": "charts/shir-shel-yom-chulin.png",
       "lyrics": "lyrics/shir-shel-yom-chulin.txt",
       "bpm": 72
@@ -29,6 +46,12 @@
       "id": "masa-umatan",
       "title": "משא ומתן",
       "audio": "masa_umatan.mp3",
+      "audioDate": "2026-12-08",
+      "audioLabel": "חזרה 9",
+      "takes": [
+        { "id": "2026-12-01", "date": "2026-12-01", "label": "חזרה 8", "audio": "takes/masa-umatan_2026-12-01.mp3", "remixes": ["novocals", "bassboost", "keysboost", "guitarboost", "drumsboost"] },
+        { "id": "2026-11-17", "date": "2026-11-17", "label": "חזרה 6", "audio": "takes/masa-umatan_2026-11-17.mp3", "remixes": ["novocals", "bassboost", "keysboost", "guitarboost", "drumsboost"] }
+      ],
       "chart": "charts/masa-umatan.png",
       "lyrics": "lyrics/masa-umatan.txt",
       "bpm": 64
@@ -37,6 +60,11 @@
       "id": "ran",
       "title": "ראן",
       "audio": "ran.mp3",
+      "audioDate": "2026-12-15",
+      "audioLabel": "חזרה 10",
+      "takes": [
+        { "id": "2026-12-08", "date": "2026-12-08", "label": "חזרה 9", "audio": "takes/ran_2026-12-08.mp3", "remixes": ["novocals", "bassboost", "keysboost", "guitarboost", "drumsboost"] }
+      ],
       "chart": null,
       "lyrics": null,
       "bpm": null
@@ -45,6 +73,11 @@
       "id": "ein-makom-acher",
       "title": "אין מקום אחר",
       "audio": "ein_makom_acher.mp3",
+      "audioDate": "2026-12-22",
+      "audioLabel": "חזרה 11",
+      "takes": [
+        { "id": "2026-12-15", "date": "2026-12-15", "label": "חזרה 10", "audio": "takes/ein-makom-acher_2026-12-15.mp3", "remixes": ["novocals", "bassboost", "keysboost", "guitarboost", "drumsboost"] }
+      ],
       "chart": "charts/ein-makom-acher.png",
       "lyrics": "lyrics/ein-makom-acher.txt",
       "bpm": null

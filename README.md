@@ -37,7 +37,8 @@ assets/
     util.js                   small helpers
     api.js                    backend address: test stage on http (local), production on https
     manager.js                the manager password prompt (band marks and setlist editing)
-    order.js                  manager edits (order, BPM, disabled songs) applied over the JSON
+    order.js                  manager edits (order, BPM, disabled songs, default recordings) applied over the JSON
+    takes.js                  several recordings per song: dates, default, the list to choose from
     usage.js                  anonymous usage counts (see "Usage counts")
     editor.js                 setlist edit mode: drag to reorder, change BPM, swipe to disable
     marks/                    drawing on charts: Mine (this device) and Band (shared) layers
@@ -57,7 +58,7 @@ laid out left to right: play on the left, song tools on the right.
 |---|---|---|
 | The songs of a setlist: ids, titles, file paths, default BPM | `data/*.json` in this repo | a commit |
 | Recordings, remixes, charts, lyrics | S3 bucket `maoryaron-webpage-storage`, under the JSON's `baseUrl` | an upload |
-| Song order, BPM changes, disabled songs | the backend, per band | the manager, on the page |
+| Song order, BPM changes, disabled songs, default recordings | the backend, per band | the manager, on the page |
 | Band chart marks | the backend, per band + song + chart | anyone with the manager password, on the page |
 | "Mine" chart marks | the device's browser storage | the device |
 | Usage counts | the backend (kept a year) | sent by the pages |
@@ -90,6 +91,12 @@ site's data gives the browser a new id.
   "id": "chatul-mifletzet",
   "title": "חתול מפלצת",
   "audio": "chatul_mifletzet.mp3",
+  "audioDate": "2026-11-24",
+  "audioLabel": "חזרה 7",
+  "takes": [
+    { "id": "2026-11-10", "date": "2026-11-10", "label": "חזרה 5",
+      "audio": "takes/chatul-mifletzet_2026-11-10.mp3", "remixes": ["novocals", "bassboost"] }
+  ],
   "chart": "charts/chatul-mifletzet.png",
   "lyrics": "lyrics/chatul-mifletzet.txt",
   "bpm": 120,
@@ -103,6 +110,10 @@ site's data gives the browser a new id.
 - `audio`, `chart`, `lyrics`: paths under the JSON's `baseUrl`. Use `null` for a
   missing one; its button shows disabled. Without `audio` the song can't be
   played, and play all / next / previous skip it.
+- `audioDate` (`YYYY-MM-DD`, the day it was recorded, not uploaded) and `audioLabel`
+  (a short note): optional, for the main recording. Unknown date: leave it out, and
+  the row shows no date.
+- `takes`: optional older recordings, see "Several recordings of a song".
 - `bpm`: the default tempo (the manager can override it on the page).
 - `remixes` (top level of the JSON, next to `baseUrl`): optional list of the remix
   versions this setlist has, e.g. `["bassboost"]`. The version picker then offers
@@ -114,6 +125,31 @@ site's data gives the browser a new id.
   replaced **under the same name**, raise `chartRev` so its marks start clean. Leave
   it alone for a small correction that the existing marks still fit.
 
+### Several recordings of a song
+
+`audio` is the song's main recording; `takes` lists older ones (we keep two). The row
+shows the date of the recording it plays; with several it opens a list to choose from,
+also in the mini player while a chart or lyrics are open.
+
+- **The default**, what everyone gets and what play all / next / previous play: the
+  main recording, unless the manager picked another in edit mode. The pick is saved in
+  the backend (`takes: {song id: recording id}`); if that recording is gone from the
+  JSON, the main one is the default again.
+- **A player's own choice** is for that page only, never saved. The song's own play
+  button plays it; play all / next / previous go back to the default.
+- A recording's `id` is its date (`audioId` can set another for the main one). It must
+  stay the same when the recording moves from `audio` to `takes`: the manager's pick
+  points to it.
+- `remixes` on an older recording lists the versions it has, as
+  `takes/<id>_<date>_<version>.mp3`. A version it lacks plays its original, and the
+  player says so. The main recording's remixes stay `remixes/<id>_<version>.mp3`.
+- Switching recordings clears the loop and keeps the position only roughly.
+- When its key differs from the chart, say it in the label.
+
+A new recording: copy the main file and its remixes to `takes/`, move its details into
+`takes`, drop entries beyond two (not one the manager picked), then replace the main file
+and set the new `audioDate`. Pages opened before this feature ignore the extra fields.
+
 ### Files in S3
 
 The JSON's `baseUrl` decides the folder: Choogzi (both pages) uses
@@ -124,6 +160,7 @@ showcase `choogzi_setlist/taarucha/`.
 |---|---|---|
 | recording | as in `audio`, e.g. `chatul_mifletzet.mp3` | `audio/mpeg` |
 | remix | `remixes/<id>_<version>.mp3`, version one of `novocals`, `bassboost`, `keysboost`, `guitarboost`, `drumsboost` | `audio/mpeg` |
+| older recording, its remixes | `takes/<id>_<date>.mp3`, `takes/<id>_<date>_<version>.mp3` | `audio/mpeg` |
 | chart | as in `chart`, e.g. `charts/<id>.png` | `image/png` |
 | lyrics | as in `lyrics`, e.g. `lyrics/<id>.txt`, UTF-8 | `text/plain; charset=utf-8` |
 

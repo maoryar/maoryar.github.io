@@ -7,6 +7,7 @@
  * button. The handles' touch areas reach outward (the start's to the left,
  * the end's to the right), so both can be grabbed even on a short loop. */
 import { byId, formatTime } from './util.js';
+import { missingVersion } from './takes.js';
 
 const DEFAULT_LOOP_S = 30;
 const MIN_GAP_S = 1;
@@ -40,6 +41,7 @@ export function bindTimeline(player) {
         const loop = ready ? player.loop : null;
         button.setAttribute('aria-pressed', String(!!loop));
         bar.classList.toggle('looping', !!loop);
+        bar.classList.toggle('version-missing', !loop && player.versionMissing);
 
         const now = seekingTo ?? player.position;
         elapsed.textContent = formatTime(ready ? now : 0);
@@ -51,9 +53,10 @@ export function bindTimeline(player) {
         track.setAttribute('aria-valuenow', String(Math.round(ready ? now : 0)));
         track.setAttribute('aria-valuetext', `${formatTime(now)} / ${formatTime(d)}`);
 
-        // The line under the title: the loop's range, else empty (hidden).
+        // The line under the title: the loop's range, else that the original
+        // plays because the picked version doesn't exist, else empty (hidden).
         if (!loop) {
-            loopText.textContent = '';
+            loopText.textContent = player.versionMissing ? `מקור (${missingVersion(player.version)})` : '';
             return;
         }
         range.style.left = pct(loop.a, d);

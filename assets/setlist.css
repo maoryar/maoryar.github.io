@@ -320,6 +320,108 @@ main {
 
 .chip:disabled span { color: var(--text-muted) !important; }
 
+/* ---------- Recordings (takes.js) ----------
+   The date of the song's recording, before the chips. With several it is a
+   button with a caret that opens their list. On a narrow screen it moves down
+   beside the seek bar, so the title keeps its width. */
+
+.take-chip {
+    position: relative;
+    flex: none;
+    min-width: 64px;   /* they line up whatever the date */
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: 20px;
+    background: none;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+button.take-chip {
+    border-color: var(--border);
+    background: var(--fill);
+    color: var(--text);
+    cursor: pointer;
+    transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+button.take-chip:hover { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent-hover); }
+.take-caret { font-size: 0.7rem; color: var(--accent-hover); }
+
+@media (max-width: 699px) {
+    .song.has-take { position: relative; }
+    .song.has-take .seek { width: calc(100% - 74px); height: 26px; margin: 2px 0 0 74px; }
+    .song .take-chip {
+        position: absolute;
+        left: 10px;
+        bottom: 5px;
+        height: 24px;
+    }
+    /* A finger's reach beyond the small pill. */
+    .song button.take-chip::after { content: ''; position: absolute; inset: -4px -6px -6px -10px; }
+}
+
+.player-take { flex: none; display: inline-flex; }
+.player-end { gap: 6px; }
+
+.take-dialog {
+    width: min(360px, calc(100vw - 32px));
+    max-height: min(70vh, 480px);
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-lg);
+}
+.take-dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+
+.take-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px 8px; }
+.take-head h2 { flex: 1; min-width: 0; font-size: 1.05rem; font-weight: 700; }
+.take-close {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: var(--fill);
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.take-list { list-style: none; padding: 0 8px 10px; display: grid; gap: 4px; }
+.take-item {
+    width: 100%;
+    min-height: 46px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+    padding: 11px 10px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: none;
+    text-align: start;
+    cursor: pointer;
+}
+.take-item:hover { background: var(--fill); }
+.take-item[aria-current] { border-color: var(--accent-border); background: var(--accent-soft); }
+.take-check { flex: none; width: 1em; color: var(--accent-hover); font-weight: 700; }
+.take-date { font-weight: 700; font-variant-numeric: tabular-nums; }
+.take-note { font-size: 0.88rem; color: var(--text-muted); }
+.take-lacks { flex-basis: 100%; padding-inline-start: calc(1em + 8px); font-size: 0.8rem; color: var(--text-muted); }
+
 /* ---------- Seek bar ----------
    ltr on purpose: playback time reads left-to-right even in an RTL page,
    the way YouTube and Spotify behave in Hebrew. */
@@ -939,8 +1041,8 @@ main {
     flex: 0 1 520px;
     min-width: 0;
     height: auto;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: "controls info end" "controls timeline end";
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "controls info take end" "controls timeline timeline end";
     row-gap: 0;
     column-gap: 6px;
     padding: 3px 6px 0;
@@ -954,6 +1056,14 @@ main {
 .chart-footer .player-info { grid-area: info; min-width: 0; padding: 0 6px; }
 .chart-footer .player-title { font-size: 0.74rem; line-height: 1.2; }
 .chart-footer .player-time { display: none; }
+/* The recording's date sits beside the title, so the timeline keeps its width. */
+.chart-footer .player-end { display: contents; }
+.chart-footer .player-take { grid-area: take; }
+.chart-footer .player-take .take-chip { min-width: 0; height: 24px; }
+.chart-footer .loop-btn { grid-area: end; }
+/* The original plays because the picked version is missing: say so here too. */
+.chart-footer .player.version-missing .player-info { display: flex; align-items: baseline; gap: 6px; }
+.chart-footer .player.version-missing .player-time { display: block; font-size: 0.7rem; }
 .chart-footer .player-btn { padding: 4px; }
 .chart-footer .loop-clear { width: 28px; height: 28px; font-size: 1rem; }
 
@@ -1239,6 +1349,31 @@ main {
 .edit-bpm { display: inline-flex; align-items: center; gap: 6px; direction: ltr; color: var(--text-muted); font-size: 0.8rem; }
 .edit-bpm input { width: 5.5em; }
 .edit-bpm input.invalid { border-color: var(--danger); }
+
+/* The default recording, on its own line under the song. */
+.edit-row:has(.edit-take) { flex-wrap: wrap; }
+.edit-take {
+    direction: rtl;
+    flex: 1 0 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+.edit-take select {
+    flex: 1;
+    min-width: 0;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--fill);
+    color: var(--text);
+    font: inherit;
+    font-size: 16px;   /* smaller makes iOS zoom in */
+}
+.edit-take option { background: var(--surface); color: var(--text); }
 
 /* ---------- Lyrics panel ---------- */
 

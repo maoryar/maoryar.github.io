@@ -1,10 +1,12 @@
 /* Setlist edit mode (manager only): drag songs into a new order, change BPMs,
+ * pick the default recording of a song that has several,
  * and disable songs (swipe a row left, or its button), then save for everyone.
  * Playback keeps going while editing. */
 import Sortable from '../vendor/sortable-1.15.7.esm.js';
 import { byId, el } from './util.js';
 import { askManagerPassword, ensureManager } from './manager.js';
 import { applyEdits, saveEdits } from './order.js';
+import { findTake, fullDate, takesOf } from './takes.js';
 
 const MIN_BPM = 20;
 const MAX_BPM = 400;
@@ -39,6 +41,21 @@ export function createEditor({ band, base, edits, onSaved }) {
 
     let startVersion = 0;
     let open = false;
+    let canPickTake = false;   // the backend keeps default recordings
+
+    /** The default recording's picker: "newest" follows every new recording. */
+    function takePicker(song) {
+        const takes = takesOf(song);
+        if (!canPickTake || takes.length < 2) return null;
+        const main = takes.find((t) => t.main);
+        const name = (t) => [fullDate(t) || 'ללא תאריך', t.label].filter(Boolean).join(' · ');
+        const select = el('select', { attrs: { 'aria-label': `הקלטת ברירת המחדל של ${song.title}` } }, [
+            el('option', { attrs: { value: '' } }, `אוטומטי (${name(main)})`),
+            ...takes.map((t) => el('option', { attrs: { value: t.id } }, name(t))),
+        ]);
+        select.value = findTake(song, song.pin) ? song.pin : '';
+        return el('label', { class: 'edit-take' }, [el('span', {}, 'הקלטה'), select]);
+    }
 
     function setDisabled(row, off) {
         row.classList.toggle('disabled', off);
@@ -65,6 +82,7 @@ export function createEditor({ band, base, edits, onSaved }) {
                     }),
                     el('span', {}, 'bpm'),
                 ]),
+                takePicker(song),
             ]);
             toggle.addEventListener('click', () => setDisabled(row, !row.classList.contains('disabled')));
             setDisabled(row, !!song.disabled);
@@ -77,7 +95,7 @@ export function createEditor({ band, base, edits, onSaved }) {
     let swipe = null;
     list.addEventListener('pointerdown', (e) => {
         const row = e.target.closest('.edit-row');
-        if (!row || e.target.closest('.drag-handle, input, button')) return;
+        if (!row || e.target.closest('.drag-handle, input, button, select')) return;
         swipe = { row, id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0 };
     });
     list.addEventListener('pointermove', (e) => {
@@ -119,6 +137,7 @@ export function createEditor({ band, base, edits, onSaved }) {
         if (!(await ensureManager())) return;
         const current = edits();
         startVersion = current.version;
+        canPickTake = !!current.takes;
         fill(applyEdits(base(), current));
         setStatus('');
         show(true);
@@ -130,7 +149,7 @@ export function createEditor({ band, base, edits, onSaved }) {
 
     function reset() {
         fill(base());
-        setStatus('הסדר והקצב המקוריים, כל השירים פעילים · לחצו שמירה כדי להחיל.');
+        setStatus('הסדר, הקצב וההקלטות המקוריים, כל השירים פעילים · לחצו שמירה כדי להחיל.');
     }
 
     /** Order and BPM changes from the form, or null if a BPM is invalid. */
@@ -139,11 +158,14 @@ export function createEditor({ band, base, edits, onSaved }) {
         const order = [];
         const bpm = {};
         const disabled = [];
+        const takes = {};
         let valid = true;
         for (const row of list.children) {
             const id = row.dataset.id;
             order.push(id);
             if (row.classList.contains('disabled')) disabled.push(id);
+            const take = row.querySelector('.edit-take select')?.value;
+            if (take) takes[id] = take;
             const input = row.querySelector('input');
             const raw = input.value.trim();
             const value = Number(raw);
@@ -152,7 +174,7 @@ export function createEditor({ band, base, edits, onSaved }) {
             valid &&= ok;
             if (ok && raw !== '' && value !== original.get(id)) bpm[id] = value;
         }
-        return valid ? { order, bpm, disabled } : null;
+        return valid ? { order, bpm, disabled, takes: canPickTake ? takes : undefined } : null;
     }
 
     async function save() {
@@ -171,6 +193,7 @@ export function createEditor({ band, base, edits, onSaved }) {
             if (result.status === 'conflict') {
                 // Someone saved first: show their version and let the manager redo.
                 startVersion = result.edits.version;
+                canPickTake = !!result.edits.takes;
                 fill(applyEdits(base(), result.edits));
                 setStatus('מנהל אחר שמר בינתיים. הרשימה עודכנה לגרסה שלו, אפשר לערוך שוב.', true);
                 return;

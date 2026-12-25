@@ -6,6 +6,7 @@
  *   'error'    the current file failed to load
  */
 import { assetUrl } from './util.js';
+import { defaultTake, findTake } from './takes.js';
 
 export const REPEAT_MODES = [
     { id: 'off', label: 'ללא חזרה', badge: '' },
@@ -27,6 +28,8 @@ export class Player extends EventTarget {
         this.remixes = Array.isArray(remixes) ? remixes : null;  // null = every remix
         this.index = -1;              // loaded song, -1 = none
         this.version = 'original';
+        this.choices = new Map();     // song id -> recording id picked by this player
+        this.takeId = null;           // the loaded song's recording
         this.repeatIdx = 0;
         this.pendingSeek = null;      // fraction to apply once metadata arrives
         this.loop = null;             // { a, b } seconds: the section played over and over
@@ -82,30 +85,58 @@ export class Player extends EventTarget {
         return { currentTime, duration, fraction };
     }
 
-    /** The version a song actually plays: the picked one if the song has it
-     *  (the setlist's remixes plus the song's own), else its original. */
-    versionFor(song, version = this.version) {
-        if (version === 'original' || !this.remixes) return version;
+    /** The recording a song plays: the loaded one, this player's choice, or
+     *  the default. */
+    takeFor(song) {
+        const id = song === this.song ? this.takeId : this.choices.get(song.id);
+        return findTake(song, id) ?? defaultTake(song);
+    }
+
+    /** The version a song actually plays: the picked one if that recording has
+     *  it, else its original. The main recording has the setlist's remixes plus
+     *  the song's own; an older one only what it lists itself. */
+    versionFor(song, version = this.version, take = this.takeFor(song)) {
+        if (version === 'original') return version;
+        if (take && !take.main) return take.remixes?.includes(version) ? version : 'original';
+        if (!this.remixes) return version;
         return this.remixes.includes(version) || song.remixes?.includes(version) ? version : 'original';
     }
 
-    /** URL of a song's recording in the given version. Remixes live under
-     *  remixes/<id>_<version>.mp3 in the bucket. */
+    /** Path of a song's recording in the given version. The main recording's
+     *  remixes are remixes/<id>_<version>.mp3; an older one's lie next to it,
+     *  takes/<id>_<date>_<version>.mp3. */
+    audioPath(song, version = this.version, take = this.takeFor(song)) {
+        version = this.versionFor(song, version, take);
+        if (version === 'original') return take.audio;
+        if (take.main) return `remixes/${song.id}_${version}.mp3`;
+        return take.audio.replace(/(\.\w+)$/, `_${version}$1`);
+    }
+
     audioUrl(song, version = this.version) {
-        version = this.versionFor(song, version);
-        if (version === 'original') return assetUrl(this.baseUrl, song.audio);
-        return assetUrl(this.baseUrl, `remixes/${song.id}_${version}.mp3`);
+        return assetUrl(this.baseUrl, this.audioPath(song, version));
+    }
+
+    /** True while the picked version isn't there and the original plays instead. */
+    get versionMissing() {
+        return !!this.song && this.version !== 'original' && this.versionFor(this.song) === 'original';
     }
 
     /* ---------- commands ---------- */
 
-    load(i, { autoplay = false } = {}) {
+    /** Load song i. `standard`: with its default recording, dropping this
+     *  player's choice (play all, next and previous play what everyone gets). */
+    load(i, { autoplay = false, standard = false } = {}) {
         const song = this.songs[i];
         if (!song?.audio) return;
-        if (i !== this.index) {
+        if (standard) this.choices.delete(song.id);
+        if (standard && i === this.index && this.takeId !== defaultTake(song).id) {
+            this.useTake(defaultTake(song).id);
+        } else if (i !== this.index) {
+            const take = this.takeFor(song);
             this.loop = null;          // a loop belongs to its song
             this.knownDuration = 0;
             this.index = i;
+            this.takeId = take.id;
             this.pendingSeek = null;
             this.audio.src = this.audioUrl(song);
             this.updateMediaMetadata();
@@ -123,7 +154,7 @@ export class Player extends EventTarget {
     /** Play the set from its first enabled song with a recording. */
     playAll() {
         const first = this.nextIndex(-1, 1);
-        if (first >= 0) this.load(first, { autoplay: true });
+        if (first >= 0) this.load(first, { autoplay: true, standard: true });
     }
 
     togglePlayback() {
@@ -142,7 +173,7 @@ export class Player extends EventTarget {
     step(delta) {
         if (!this.songs.length) return;
         const next = this.index < 0 ? this.nextIndex(-1, 1) : this.nextIndex(this.index, delta);
-        if (next >= 0) this.load(next, { autoplay: true });
+        if (next >= 0) this.load(next, { autoplay: true, standard: true });
     }
 
     /** Seek song i to a 0..1 fraction. Seeking a song that isn't loaded loads
@@ -162,12 +193,41 @@ export class Player extends EventTarget {
     setVersion(version) {
         const before = this.song && this.audioUrl(this.song);
         this.version = version;
-        if (this.index < 0 || this.audioUrl(this.song) === before) return;  // song lacks it: keep playing
+        if (this.index < 0 || this.audioUrl(this.song) === before) {   // song lacks it: keep playing
+            this.dispatchEvent(new Event('change'));
+            return;
+        }
+        this.reload();
+    }
+
+    /** Load the current song's file again (another version or recording),
+     *  keeping the relative position and play state. */
+    reload() {
         const wasPlaying = this.playing;
-        const { fraction } = this.progress;
+        const fraction = this.pendingSeek ?? this.progress.fraction;
         this.audio.src = this.audioUrl(this.song);
         this.pendingSeek = fraction || null;
         if (wasPlaying) this.play();
+        this.dispatchEvent(new Event('change'));
+    }
+
+    /** This player's choice of recording for song i. Only the loaded song
+     *  changes what is heard; another song just remembers it. */
+    chooseTake(i, id) {
+        const song = this.songs[i];
+        if (!findTake(song, id)) return;
+        this.choices.set(song.id, id);
+        if (i === this.index && id !== this.takeId) this.useTake(id);
+        else this.dispatchEvent(new Event('change'));
+    }
+
+    /** Switch the loaded song to another recording. Its length differs, so the
+     *  loop goes and the position is only roughly the same place. */
+    useTake(id) {
+        this.takeId = id;
+        this.loop = null;
+        this.knownDuration = 0;
+        this.reload();
     }
 
     cycleRepeat() {
