@@ -48,6 +48,14 @@
       "chart": "charts/ein-makom-acher.png",
       "lyrics": "lyrics/ein-makom-acher.txt",
       "bpm": null
+    },
+    {
+      "id": "shiro-shel-shafshaf",
+      "title": "שירו של שפשף",
+      "audio": null,
+      "chart": "charts/shiro-shel-shafshaf.png",
+      "lyrics": null,
+      "bpm": null
     }
   ]
 }
