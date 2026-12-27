@@ -50,6 +50,7 @@
       "audioDate": "2026-12-20",
       "audioLabel": "חזרה",
       "chart": "charts/roar.png",
+      "chartRev": "2",
       "lyrics": "lyrics/roar.txt",
       "bpm": null
     }
