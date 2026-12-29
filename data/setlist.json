@@ -47,8 +47,11 @@
       "id": "roar",
       "title": "Roar",
       "audio": "Roar.mp3",
-      "audioDate": "2026-12-20",
+      "audioDate": "2026-12-27",
       "audioLabel": "חזרה",
+      "takes": [
+        { "id": "2026-12-20", "date": "2026-12-20", "label": "חזרה", "audio": "takes/roar_2026-12-20.mp3", "remixes": ["novocals", "bassboost", "keysboost", "guitarboost", "drumsboost"] }
+      ],
       "chart": "charts/roar.png",
       "chartRev": "2",
       "lyrics": "lyrics/roar.txt",
