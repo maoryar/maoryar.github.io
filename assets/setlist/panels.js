@@ -64,7 +64,11 @@ export function bpmPanel() {
    stay on the chart and the Pencil keeps drawing at any zoom. Zoom 1 fits the
    chart's width to the screen (the default); the smallest zoom fits one whole
    page. Two fingers pinch, the buttons step, and the level is remembered on
-   the device. */
+   the device.
+
+   On a big screen the lyrics can be shown beside the chart (lyricsColumn). The
+   column takes width from the viewport; a chart smaller than the room that is
+   left keeps its size. */
 
 const VIEWPORT_PADDING = 8;
 const ZOOM_MAX = 3;
@@ -99,14 +103,23 @@ export function chartPanel(baseUrl, bandId) {
     let marks = null;
     let marksLoading = null;
     let current = null;
-    // Relative to fitting the chart's width. `wanted` is what was asked for; it
-    // is only limited when laid out (`zoom`), so a passing size change (the
-    // toolbar appearing) doesn't overwrite it.
+    // `zoom` is relative to fitting the width the chart has now. `wanted` is what
+    // was asked for; it is only limited when laid out, so a passing size change
+    // (the toolbar appearing) doesn't overwrite it. Below 1 it is relative to the
+    // whole screen's width, lyrics column included, so opening the column doesn't
+    // shrink a chart that fits beside it.
     let wanted = savedZoom();
     let zoom = 1;
     let minZoom = 1;            // fits one whole page
 
+    const lyrics = lyricsColumn(baseUrl);
+
     const ready = () => img.getAttribute('src') && img.complete && img.naturalWidth;
+
+    const widths = () => {
+        const w = viewport.clientWidth - 2 * VIEWPORT_PADDING;
+        return { w, fullW: w + lyrics.width };
+    };
 
     function fit() {
         if (!ready()) {
@@ -114,20 +127,24 @@ export function chartPanel(baseUrl, bandId) {
             viewport.classList.remove('pannable');
             return;
         }
-        const w = viewport.clientWidth - 2 * VIEWPORT_PADDING;
+        const { w, fullW } = widths();
         const h = viewport.clientHeight - 2 * VIEWPORT_PADDING;
         // A chart of several A4 pages is one tall image, pages stacked.
         const pages = Math.max(1, Math.round(img.naturalHeight / (img.naturalWidth * Math.SQRT2)));
         const widthScale = w / img.naturalWidth;
         const pageScale = Math.min(widthScale, h / (img.naturalHeight / pages));
         minZoom = Math.min(1, pageScale / widthScale);
-        zoom = clamp(wanted, minZoom, ZOOM_MAX);
+        zoom = clamp(wanted < 1 ? Math.min(1, wanted * fullW / w) : wanted, minZoom, ZOOM_MAX);
         const scale = widthScale * zoom;
         const width = Math.floor(img.naturalWidth * scale);
         const height = Math.floor(img.naturalHeight * scale);
+        const before = stage.offsetHeight;
+        const top = viewport.scrollTop;
         stage.style.maxWidth = stage.style.maxHeight = 'none';
         stage.style.width = `${width}px`;
         stage.style.height = `${height}px`;
+        // Lyrics opened or closed, or the device turned: stay at the same bars.
+        if (top && before) viewport.scrollTop = top * height / before;
         viewport.classList.toggle('pannable', width > w + 1);
         zoomLabel.textContent = `${Math.round(zoom * 100)}%`;
         marks?.resize(width, height);
@@ -143,7 +160,9 @@ export function chartPanel(baseUrl, bandId) {
         const before = stage.getBoundingClientRect();
         const fx = (x - before.left) / before.width;
         const fy = (y - before.top) / before.height;
-        wanted = clamp(z, minZoom, ZOOM_MAX);
+        const { w, fullW } = widths();
+        const next = clamp(z, minZoom, ZOOM_MAX);
+        wanted = next < 1 ? next * w / fullW : next;
         try { localStorage.setItem(ZOOM_KEY, String(Math.round(wanted * 1000) / 1000)); } catch { /* private mode */ }
         fit();
         const after = stage.getBoundingClientRect();
@@ -231,6 +250,7 @@ export function chartPanel(baseUrl, bandId) {
         img.alt = `אקורדים: ${song.title}`;
         if (current?.id !== song.id) viewport.scrollTop = viewport.scrollLeft = 0;
         current = song;
+        lyrics.show(song);
         marks?.show(song);
         loadMarks();
         if (img.getAttribute('src') === url && img.complete) return fit();
@@ -244,6 +264,7 @@ export function chartPanel(baseUrl, bandId) {
         pinch = null;
         stage.style.transform = '';
         marks?.hide();
+        lyrics.hide();
         img.removeAttribute('src');   // stop any in-flight download
         setStatus();
         fit();
@@ -255,11 +276,99 @@ export function chartPanel(baseUrl, bandId) {
 /* ---------- Lyrics ----------
    Plain-text files fetched from the bucket (needs CORS), cached per song. */
 
+const lyricsTexts = new Map();   // url -> promise of the text
+
+function lyricsText(url) {
+    if (!lyricsTexts.has(url)) {
+        const text = fetchOk(url).then((res) => res.text());
+        text.catch(() => lyricsTexts.delete(url));   // try again next time
+        lyricsTexts.set(url, text);
+    }
+    return lyricsTexts.get(url);
+}
+
+const lyricsError = (url, err) => [
+    `לא ניתן לטעון את המילים (${err.message}). `,
+    el('a', { attrs: { href: url, target: '_blank', rel: 'noopener noreferrer' } }, 'פתח את הקובץ בלשונית חדשה'),
+];
+
+/* The lyrics beside the chart: a narrow column that scrolls on its own, opened
+   by the button in the chart's top bar. Only on a big screen (not a phone) and
+   only for a song that has lyrics. Open or closed is remembered on the device,
+   separately for landscape and portrait: there is much less width to spare in
+   portrait. */
+
+const COLUMN_KEY = 'chart:lyrics';
+
+function lyricsColumn(baseUrl) {
+    const column = byId('chart-lyrics');
+    const button = byId('chart-lyrics-btn');
+    const bigScreen = matchMedia('(min-width: 700px) and (min-height: 500px)');
+    const landscape = matchMedia('(orientation: landscape)');
+    const request = latestOnly();
+    let song = null;
+    let shown = null;   // url of the lyrics in the column
+
+    let open = { landscape: false, portrait: false };
+    try {
+        open = { ...open, ...JSON.parse(localStorage.getItem(COLUMN_KEY)) };
+    } catch { /* nothing saved, or private mode */ }
+    const side = () => (landscape.matches ? 'landscape' : 'portrait');
+
+    function update() {
+        const possible = !!song?.lyrics && bigScreen.matches;
+        const on = possible && open[side()];
+        button.hidden = !possible;
+        button.setAttribute('aria-pressed', String(on));
+        column.hidden = !on;
+        if (on) load(assetUrl(baseUrl, song.lyrics));
+    }
+
+    async function load(url) {
+        if (shown === url) return;
+        shown = url;
+        const token = request();
+        // The previous song's words are hidden but keep the column's width, so
+        // the chart doesn't jump twice.
+        column.classList.add('loading');
+        let content;
+        try {
+            const text = await lyricsText(url);
+            if (!request.isCurrent(token)) return;
+            column.dir = /[֐-׿]/.test(text) ? 'rtl' : 'ltr';
+            // One block per line, so a wrapped line can be indented.
+            content = text.trim().split(/\r?\n/).map((line) => el('div', { class: 'line' }, line.trim()));
+        } catch (err) {
+            if (!request.isCurrent(token)) return;
+            shown = null;
+            column.dir = 'rtl';
+            content = [el('p', {}, lyricsError(url, err))];
+        }
+        column.replaceChildren(...content);
+        column.scrollTop = 0;
+        column.classList.remove('loading');
+    }
+
+    button.addEventListener('click', () => {
+        open[side()] = !open[side()];
+        try { localStorage.setItem(COLUMN_KEY, JSON.stringify(open)); } catch { /* private mode */ }
+        update();
+    });
+    bigScreen.addEventListener('change', update);
+    landscape.addEventListener('change', update);
+
+    return {
+        /** The width the column takes from the chart now. */
+        get width() { return column.offsetWidth; },
+        show(next) { song = next; update(); },
+        hide() { song = null; shown = null; request.invalidate(); update(); },
+    };
+}
+
 export function lyricsPanel(baseUrl) {
     const panel = byId('lyrics-title').closest('.panel');
     const title = byId('lyrics-title');
     const body = byId('lyrics-body');
-    const cache = new Map();
     const request = latestOnly();
 
     const showText = (text) => {
@@ -275,22 +384,14 @@ export function lyricsPanel(baseUrl) {
 
     async function show(song) {
         title.textContent = song.title;
-        if (cache.has(song.id)) return showText(cache.get(song.id));
-
         showMessage('טוען מילים…');
         const token = request();
         const url = assetUrl(baseUrl, song.lyrics);
         try {
-            const text = await (await fetchOk(url)).text();
-            cache.set(song.id, text);
+            const text = await lyricsText(url);
             if (request.isCurrent(token)) showText(text);
         } catch (err) {
-            if (!request.isCurrent(token)) return;
-            showMessage(
-                `לא ניתן לטעון את המילים (${err.message}). `,
-                el('a', { attrs: { href: url, target: '_blank', rel: 'noopener noreferrer' } },
-                    'פתח את הקובץ בלשונית חדשה'),
-            );
+            if (request.isCurrent(token)) showMessage(...lyricsError(url, err));
         }
     }
 

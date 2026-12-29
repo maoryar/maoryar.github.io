@@ -119,10 +119,19 @@ const TEMPLATE = `
     </section>
 
     <section class="panel chart-panel" data-kind="chart" hidden>
-        <div class="marks-bar" id="marks-bar" hidden></div>
-        <div class="chart-viewport" id="chart-viewport">
-            <div class="chart-stage" id="chart-stage"><img id="chart-img" alt=""></div>
-            <div class="chart-status" id="chart-status"></div>
+        <div class="chart-top">
+            <div class="marks-bar" id="marks-bar" hidden></div>
+            <button type="button" class="marks-btn chart-lyrics-btn" id="chart-lyrics-btn" aria-pressed="false" aria-controls="chart-lyrics" title="מילים לצד האקורדים" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="11" x2="20" y2="11"/><line x1="4" y1="16" x2="13" y2="16"/></svg>
+                <span>מילים</span>
+            </button>
+        </div>
+        <div class="chart-main">
+            <div class="chart-viewport" id="chart-viewport">
+                <div class="chart-stage" id="chart-stage"><img id="chart-img" alt=""></div>
+                <div class="chart-status" id="chart-status"></div>
+            </div>
+            <aside class="chart-lyrics" id="chart-lyrics" aria-label="מילים" tabindex="0" hidden></aside>
         </div>
         <!-- Zoom on the left, the docked player, the file link, then the nav pill.
              On a narrow screen the player takes its own row above. -->

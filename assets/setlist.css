@@ -967,6 +967,58 @@ button.take-chip:hover { border-color: var(--accent-border); background: var(--a
     touch-action: pan-x pan-y;
 }
 
+/* Top bar: the marks tools, and at the right end the lyrics button, above the
+   column it opens. */
+.chart-top {
+    direction: ltr;
+    flex: none;
+    display: flex;
+    align-items: flex-start;
+    min-height: 52px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.chart-top .marks-bar { flex: 1; min-width: 0; }
+.chart-lyrics-btn { flex: none; margin: 9px 10px 0 auto; }
+
+/* The chart, and beside it the lyrics column when open. */
+.chart-main {
+    direction: ltr;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+}
+
+/* As wide as the song's longest line, within limits, so short lines cost the
+   chart less. Dark on white, like the chart's paper. */
+.chart-lyrics {
+    flex: none;
+    width: max-content;
+    min-width: 170px;
+    max-width: min(27%, 320px);
+    padding: 14px 14px 24px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    background: #fff;
+    border-left: 1px solid #d1d5db;
+    color: #111827;
+    font-size: 18px;
+    line-height: 1.5;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+
+.chart-lyrics[hidden],
+.chart-lyrics-btn[hidden] { display: none; }
+.chart-lyrics.loading { color: transparent; }
+.chart-lyrics p { max-width: 220px; font-size: 0.95rem; }
+/* The rest of a wrapped line is indented, so it doesn't read as a new line. */
+.chart-lyrics .line { padding-inline-start: 0.9em; text-indent: -0.9em; }
+.chart-lyrics .line:empty { height: 0.8em; }
+
 /* ltr: plain scroll offsets when a zoomed chart scrolls sideways. */
 .chart-viewport {
     position: relative;
@@ -1110,8 +1162,6 @@ button.take-chip:hover { border-color: var(--accent-border); background: var(--a
     align-items: center;
     gap: 6px;
     padding: 6px 8px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
 }
 
 .marks-bar[hidden] { display: none; }

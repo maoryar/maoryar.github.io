@@ -33,7 +33,8 @@ assets/
     viewer.js                 the full-screen viewer dialog: open/close, prev/next, swipe;
                               docks the mini player (always shown) inside it while open
     wakelock.js               keeps the screen on while a setlist page is visible
-    panels.js                 the three viewer panels: BPM, chart (fit to width, own zoom), lyrics
+    panels.js                 the three viewer panels: BPM, chart (fit to width, own zoom,
+                              optional lyrics column beside it), lyrics
     util.js                   small helpers
     api.js                    backend address: test stage on http (local), production on https
     manager.js                the manager password prompt (band marks and setlist editing)
@@ -184,6 +185,12 @@ scrolls down to the rest. It has its own zoom (pinch with two fingers, or the
 −/100%/+ buttons; the smallest zoom fits one whole A4 page, counted from the
 height) that scales the image and the marks layer together, so drawing works at
 any zoom; marks are stored in chart units. The zoom level is kept per device.
+
+**Lyrics beside the chart**: on a big screen (iPad, Mac; not a phone) the chart's top
+bar has a "מילים" button for songs that have lyrics. It opens a narrow column on the
+right, as wide as the song's longest line needs (up to 27% of the screen), that scrolls
+on its own. A chart zoomed out to a whole page usually keeps its size; one that fills
+the width gets narrower. The choice is kept per device, separately for landscape and portrait.
 
 **Remixes** are optional per song; a missing one shows an error in the player only
 when someone picks that version.
