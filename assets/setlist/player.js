@@ -168,8 +168,8 @@ export class Player extends EventTarget {
         else this.load(i, { autoplay: true });
     }
 
-    /** Next / previous, skipping disabled songs and those without a recording. A disabled song can still be
-     *  played on purpose (its own play button); stepping leaves it. */
+    /** Next / previous, skipping disabled songs and those without a recording.
+     *  A song disabled while it plays isn't cut off; stepping leaves it. */
     step(delta) {
         if (!this.songs.length) return;
         const next = this.index < 0 ? this.nextIndex(-1, 1) : this.nextIndex(this.index, delta);

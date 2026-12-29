@@ -1373,11 +1373,6 @@ button.take-chip:hover { border-color: var(--accent-border); background: var(--a
 
 .edit-toggle[aria-pressed="true"] { border-color: var(--border-strong); background: var(--fill); color: var(--text-muted); }
 
-/* A disabled song: still there and playable on purpose, but skipped by
-   play all, next/previous and the viewer's song-to-song navigation. */
-.song.disabled { opacity: 0.4; }
-.song.disabled .song-title { text-decoration: line-through; }
-
 /* A big handle: only it starts a drag, so the list still scrolls with a finger. */
 .drag-handle {
     flex: none;

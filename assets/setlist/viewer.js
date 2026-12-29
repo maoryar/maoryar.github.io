@@ -113,7 +113,7 @@ export class Viewer {
             this.open(this.kind, list[(pos + delta + list.length) % list.length]);
             return;
         }
-        // The open song is disabled (opened on purpose): go to the nearest
+        // The open song isn't in the walk (disabled): go to the nearest
         // eligible song in that direction.
         if (!list.length) return;
         const after = list.find((i) => i > this.index);

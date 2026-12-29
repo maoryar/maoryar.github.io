@@ -9,8 +9,9 @@
  * without one plays its newest. A backend from before it has no `takes`, and
  * then the editor doesn't offer the choice.
  *
- * A disabled song stays in the list, greyed out, and every sequence (play all,
- * next/previous, swiping through BPM, lyrics and charts) skips it.
+ * A disabled song isn't shown in the list, and every sequence (play all,
+ * next/previous, swiping through BPM, lyrics and charts) skips it. Edit mode
+ * shows it greyed out, to enable it again.
  *
  * A copy is cached on the device, so the page shows the right order at once
  * and also without a connection. */

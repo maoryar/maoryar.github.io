@@ -98,8 +98,16 @@ function relayout(next) {
     songs.splice(0, songs.length, ...next);
     player.index = playingId ? songs.findIndex((s) => s.id === playingId) : -1;
     rows.splice(0, rows.length, ...songs.map((song, i) => renderRow(song, i, page)));
-    byId('song-list').replaceChildren(...rows.map((r) => r.li));
+    showRows(songs, rows);
     player.dispatchEvent(new Event('change'));
+}
+
+/** Put the rows on the page, without the disabled songs. Those keep their place
+ *  in `songs` and `rows` (same indices), so one that is playing when it gets
+ *  disabled plays on, and next goes to the song after it. */
+function showRows(songs, rows) {
+    const shown = rows.filter((_, i) => !songs[i].disabled).map((r) => r.li);
+    byId('song-list').replaceChildren(...(shown.length ? shown : [el('li', { class: 'status' }, 'כל השירים מושבתים.')]));
 }
 
 function initPage(songs, baseUrl, bandId, remixes) {
@@ -116,7 +124,7 @@ function initPage(songs, baseUrl, bandId, remixes) {
     countPlays(player, bandId);
 
     const rows = songs.map((song, i) => renderRow(song, i, { player, viewer }));
-    byId('song-list').replaceChildren(...rows.map((r) => r.li));
+    showRows(songs, rows);
     page = { songs, rows, player, viewer, editor: null };
 
     bindPlayerUi(player, rows, viewer);
@@ -273,8 +281,8 @@ function renderRow(song, i, { player, viewer }) {
     paintTake();
 
     const li = el('li', {
-        class: song.disabled ? 'song disabled' : 'song',
-        attrs: { id: `song-${song.id}`, title: song.disabled ? 'השיר מושבת: מדלגים עליו בניגון ובמעבר בין שירים' : null },
+        class: 'song',
+        attrs: { id: `song-${song.id}` },
     }, [
         el('div', { class: 'song-row' }, [
             playBtn,
@@ -306,9 +314,8 @@ function setSeek(input, pct) {
 
 /* ---------- player UI ---------- */
 
-/** Where the idle player starts the set: the song open in the viewer (even a
- *  disabled one: it was opened on purpose; without a recording, the next one
- *  that has it), else the first song to play. Then the set goes on with the
+/** Where the idle player starts the set: the song open in the viewer
+ *  (without a recording, the next one that has it), else the first song to play. Then the set goes on with the
  *  main screen's repeat mode and version. */
 function startIndex(player, viewer) {
     if (!viewer.isOpen) return player.nextIndex(-1, 1);

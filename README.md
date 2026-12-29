@@ -42,6 +42,7 @@ assets/
     takes.js                  several recordings per song: dates, default, the list to choose from
     usage.js                  anonymous usage counts (see "Usage counts")
     editor.js                 setlist edit mode: drag to reorder, change BPM, swipe to disable
+                              (a disabled song is hidden from the list, shown only here)
     marks/                    drawing on charts: Mine (this device) and Band (shared) layers
       marks.js                toolbar and input; only a Pencil or mouse draws, fingers scroll
       ink.js                  stored mark data -> Fabric objects; eraser hit test
