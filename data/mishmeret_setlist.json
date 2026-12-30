@@ -73,9 +73,10 @@
       "id": "ein-makom-acher",
       "title": "אין מקום אחר",
       "audio": "ein_makom_acher.mp3",
-      "audioDate": "2026-12-22",
-      "audioLabel": "חזרה 11",
+      "audioDate": "2026-12-29",
+      "audioLabel": "חזרה 12",
       "takes": [
+        { "id": "2026-12-22", "date": "2026-12-22", "label": "חזרה 11", "audio": "takes/ein-makom-acher_2026-12-22.mp3", "remixes": ["novocals", "bassboost", "keysboost", "guitarboost", "drumsboost"] },
         { "id": "2026-12-15", "date": "2026-12-15", "label": "חזרה 10", "audio": "takes/ein-makom-acher_2026-12-15.mp3", "remixes": ["novocals", "bassboost", "keysboost", "guitarboost", "drumsboost"] }
       ],
       "chart": "charts/ein-makom-acher.png",
@@ -85,7 +86,9 @@
     {
       "id": "shiro-shel-shafshaf",
       "title": "שירו של שפשף",
-      "audio": null,
+      "audio": "shiro_shel_shafshaf.mp3",
+      "audioDate": "2026-12-29",
+      "audioLabel": "חזרה 12",
       "chart": "charts/shiro-shel-shafshaf.png",
       "lyrics": "lyrics/shiro-shel-shafshaf.txt",
       "bpm": null
