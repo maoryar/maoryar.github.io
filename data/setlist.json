@@ -56,6 +56,14 @@
       "chartRev": "2",
       "lyrics": "lyrics/roar.txt",
       "bpm": null
+    },
+    {
+      "id": "ei-sham",
+      "title": "אי שם",
+      "audio": null,
+      "chart": "charts/ei-sham.png",
+      "lyrics": null,
+      "bpm": null
     }
   ]
 }
